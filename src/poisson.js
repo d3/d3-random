@@ -7,6 +7,7 @@ export default (function sourceRandomPoisson(source) {
       B = binomial.source(source);
 
   function randomPoisson(lambda) {
+    if (lambda === 0) return () => 0;
     return function() {
       var acc = 0, l = lambda;
       while (l > 16) {
