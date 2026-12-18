@@ -1,4 +1,4 @@
-import {it} from "vitest";
+import {expect, it} from "vitest";
 import {mean, range, variance} from "d3-array";
 import {randomLcg, randomPoisson} from "d3-random";
 import {skewness, kurtosis} from "./statistics.js";
@@ -50,4 +50,10 @@ it("randomPoisson(lambda) returns random numbers with a kurtosis excess of 1 / l
   assertInDelta(kurtosis(range(10000).map(r(2))), 0.5, 0.2);
   assertInDelta(kurtosis(range(10000).map(r(10))), 0.1, 0.1);
   assertInDelta(kurtosis(range(10000).map(r(1000))), 0.001, 0.1);
+});
+
+it("randomPoisson(0) is always zero even when the source returns zero", () => {
+  const values = [0, 0.5];
+  const poisson = randomPoisson.source(() => values.shift())(0);
+  expect(poisson()).toBe(0);
 });
