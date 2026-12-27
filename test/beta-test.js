@@ -21,6 +21,11 @@ it("randomBeta(alpha, beta) returns random numbers with a mean of alpha / (alpha
   assertInDelta(mean(range(10000).map(r(2.7, 0.3))), dmean(2.7, 0.3), 0.05);
 });
 
+it("randomBeta(alpha, beta) stays symmetric for small equal shapes", () => {
+  const random = randomBeta.source(randomLcg(42));
+  assertInDelta(mean(range(10000).map(random(0.001, 0.001))), 0.5, 0.05);
+});
+
 it("randomBeta(alpha, beta) returns random numbers with a variance of (alpha * beta) / (alpha + beta)^2 / (alpha + beta + 1)", () => {
   const r = randomBeta.source(randomLcg(0.8272345925494458));
   assertInDelta(variance(range(10000).map(r(1, 1))), dvariance(1, 1), 0.05);
