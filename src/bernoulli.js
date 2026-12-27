@@ -4,7 +4,7 @@ export default (function sourceRandomBernoulli(source) {
   function randomBernoulli(p) {
     if ((p = +p) < 0 || p > 1) throw new RangeError("invalid p");
     return function() {
-      return Math.floor(source() + p);
+      return Math.min(1, Math.floor(source() + p));
     };
   }
 

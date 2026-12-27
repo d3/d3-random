@@ -1,3 +1,4 @@
+import assert from "node:assert";
 import {it} from "vitest";
 import {mean, range, variance} from "d3-array";
 import {randomBernoulli, randomLcg} from "d3-random";
@@ -19,6 +20,11 @@ function skew(p) {
 function kurt(p) {
   return (6 * Math.pow(p, 2) - 6 * p + 1) / (dvariance(p));
 }
+
+it("randomBernoulli(1) returns one even for the largest source value below one", () => {
+  const random = randomBernoulli.source(() => 1 - Number.EPSILON / 2);
+  assert.strictEqual(random(1)(), 1);
+});
 
 it("randomBernoulli(p) returns random bernoulli distributed numbers with a mean of p", () => {
   const r = randomBernoulli.source(randomLcg(0.48444190806583465));
