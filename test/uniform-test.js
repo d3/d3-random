@@ -36,3 +36,21 @@ it("randomUniform(min, max) returns random numbers within the range [min,max)", 
   assert(min(range(10000).map(r(10, 42))) >= 10);
   assert(min(range(10000).map(r(10, 42))) < 42);
 });
+
+it("randomUniform(min, max) samples finite opposite bounds even when their span overflows", () => {
+  const bound = Number.MAX_VALUE;
+  const inputs = [0, 0.125, 0.5, 0.875, 1 - Number.EPSILON / 2][Symbol.iterator]();
+  const sample = randomUniform.source(() => inputs.next().value)(-bound, bound);
+  assert.strictEqual(sample(), -bound);
+  assert.strictEqual(sample(), -0.75 * bound);
+  assert.strictEqual(sample(), 0);
+  assert.strictEqual(sample(), 0.75 * bound);
+  const last = sample();
+  assert(last > 0 && last < bound);
+});
+
+it("randomUniform(min, max) preserves interpolation for asymmetric finite bounds", () => {
+  const bound = Number.MAX_VALUE;
+  const sample = randomUniform.source(() => 0.5)(-bound, bound / 2);
+  assert.strictEqual(sample(), -bound / 4);
+});

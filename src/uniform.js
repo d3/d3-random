@@ -5,9 +5,16 @@ export default (function sourceRandomUniform(source) {
     min = min == null ? 0 : +min;
     max = max == null ? 1 : +max;
     if (arguments.length === 1) max = min, min = 0;
-    else max -= min;
+    var range = max - min;
+    if (!Number.isFinite(range) && Number.isFinite(min) && Number.isFinite(max)) {
+      // Interpolate between the endpoints without forming the overflowing span.
+      return function() {
+        var u = source();
+        return (1 - u) * min + u * max;
+      };
+    }
     return function() {
-      return source() * max + min;
+      return source() * range + min;
     };
   }
 
