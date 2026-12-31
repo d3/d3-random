@@ -46,3 +46,14 @@ it("randomBeta compares tiny powers even when both logarithms overflow", () => {
     assertInDelta(sample(), expected, 0);
   }
 });
+
+it("randomBeta gives equal weights to equal draws even when both logs overflow", () => {
+  const r = randomBeta.source(() => 0.5);
+  assertInDelta(r(Number.MIN_VALUE, Number.MIN_VALUE)(), 0.5, 0);
+});
+
+it("randomBeta preserves representable probabilities below the normal range", () => {
+  const r = randomBeta.source(() => 0.5);
+  const a = Math.LN2 / 721, b = Math.LN2;
+  assertInDelta(r(a, b)(), Math.exp(-720), 1e-322);
+});

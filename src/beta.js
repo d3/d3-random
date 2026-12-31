@@ -16,11 +16,14 @@ export default (function sourceRandomBeta(source) {
               x = u / alpha,
               y = v / beta;
         } while (Math.exp(x) + Math.exp(y) > 1);
-        // If both logs overflow, compare before dividing by the smaller shape.
+        // Scale before subtracting if both log weights overflow.
+        var d = x - y;
         if (x === -Infinity && y === -Infinity) {
-          return alpha < beta ? +(u > v * (alpha / beta)) : +(u * (beta / alpha) > v);
+          d = alpha < beta ? (u - v * (alpha / beta)) / alpha : (u * (beta / alpha) - v) / beta;
         }
-        return 1 / (1 + Math.exp(y - x));
+        // Keep the exponential bounded even for very unequal weights.
+        var w = Math.exp(-Math.abs(d));
+        return (d < 0 ? w : 1) / (1 + w);
       };
     }
     var X = G(alpha),
