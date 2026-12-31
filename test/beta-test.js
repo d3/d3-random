@@ -30,3 +30,19 @@ it("randomBeta(alpha, beta) returns random numbers with a variance of (alpha * b
   assertInDelta(variance(range(10000).map(r(0.5, 0.5))), dvariance(0.5, 0.5), 0.05);
   assertInDelta(variance(range(10000).map(r(2.7, 0.3))), dvariance(2.7, 0.3), 0.05);
 });
+
+it("randomBeta preserves the relative mass at both ends for small shapes", () => {
+  const r = randomBeta.source(randomLcg(0.42));
+  for (const [a, b] of [[0.001, 0.001], [0.001, 0.003], [0.003, 0.001]]) {
+    const samples = range(20000).map(r(a, b));
+    assertInDelta(mean(samples), dmean(a, b), 0.02);
+    assertInDelta(variance(samples), dvariance(a, b), 0.02);
+  }
+});
+
+it("randomBeta compares tiny powers even when both logarithms overflow", () => {
+  for (const [a, b, expected] of [[1, 2, 0], [2, 1, 1]]) {
+    const sample = randomBeta.source(() => 0.5)(a * Number.MIN_VALUE, b * Number.MIN_VALUE);
+    assertInDelta(sample(), expected, 0);
+  }
+});
